@@ -8,5 +8,5 @@ window.DUSKREEL_CONFIG = {
     appId: '',
   },
   // Address of your server project on Vercel, for example 'https://duskreel-server.vercel.app'
-  apiUrl: '',
+  apiUrl: 'https://ai-maker-ten.vercel.app',
 }

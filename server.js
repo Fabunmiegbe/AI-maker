@@ -8,6 +8,8 @@ import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 
 const env = process.env
+// The one account allowed to use this server. OWNER_UID on Vercel overrides it.
+const owner = (env.OWNER_UID || 'L5cXrjTrwFbtkj3XiwbtjmVMArn1').trim()
 const models = {
   text: env.FAL_TEXT_MODEL || 'lightricks/ltx-2.5/text-to-video/fast',
   image: env.FAL_IMAGE_MODEL || 'lightricks/ltx-2.5/image-to-video/fast',
@@ -72,10 +74,10 @@ app.get(['/', '/api/health'], (req, res) => res.json({ ok: true, providers: {
 
 // Everything below is for the owner only.
 app.use('/api', async (req, res, next) => {
-  if (!auth || !env.OWNER_UID) throw new Fail(503, 'Set FIREBASE_SERVICE_ACCOUNT and OWNER_UID on your server.')
+  if (!auth) throw new Fail(503, 'Set FIREBASE_SERVICE_ACCOUNT on your server.')
   const token = req.headers.authorization?.replace(/^Bearer /, '')
   const user = token && await auth.verifyIdToken(token).catch(() => null)
-  if (user?.uid !== env.OWNER_UID) throw new Fail(401, 'This account is not allowed. Check OWNER_UID.')
+  if (user?.uid !== owner) throw new Fail(401, 'This account is not allowed. Sign in with the owner account.')
   next()
 })
 
